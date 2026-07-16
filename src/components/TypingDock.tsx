@@ -1,23 +1,23 @@
 import { useEffect, useRef } from "react";
-import { lineup } from "../data/pentaport2026";
-import type { GameState } from "../types";
+import type { FestivalMap, GameState } from "../types";
 import ArtistText from "./ArtistText";
 
 type TypingDockProps = {
+  map: FestivalMap;
   state: GameState;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onFocus: () => void;
-  onChange: (value: string) => void;
+  onChange: (value: string, inputType?: string) => void;
   onCompositionStart: () => void;
   onCompositionEnd: (value: string) => void;
   onSubmit: (value: string, composing: boolean) => void;
 };
 
-export default function TypingDock({ state, inputRef, onFocus, onChange, onCompositionStart, onCompositionEnd, onSubmit }: TypingDockProps) {
+export default function TypingDock({ map, state, inputRef, onFocus, onChange, onCompositionStart, onCompositionEnd, onSubmit }: TypingDockProps) {
   const inputShellRef = useRef<HTMLDivElement>(null);
-  const current = lineup[state.currentArtistIndex];
-  const previous = lineup[state.currentArtistIndex - 1];
-  const next = lineup[state.currentArtistIndex + 1];
+  const current = map.lineup[state.currentArtistIndex];
+  const previous = map.lineup[state.currentArtistIndex - 1];
+  const next = map.lineup[state.currentArtistIndex + 1];
 
   useEffect(() => {
     if (state.status === "playing") inputRef.current?.focus({ preventScroll: true });
@@ -34,7 +34,7 @@ export default function TypingDock({ state, inputRef, onFocus, onChange, onCompo
           ref={inputRef}
           className="typing-dock__input"
           value={state.typedValue}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(event.target.value, (event.nativeEvent as InputEvent).inputType)}
           onBlur={() => {
             if (state.status === "playing") window.requestAnimationFrame(onFocus);
           }}

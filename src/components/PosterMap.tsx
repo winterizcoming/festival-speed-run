@@ -1,36 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import posterImage from "../assets/pentaport-2026-poster.jpg";
-import { dayLabels, dayOrderList, lineup, lineupRows, posterMasks } from "../data/pentaport2026";
+import { defaultFestival } from "../data/festivals";
 import { compareTypedValue } from "../game/typing";
-import type { FestivalArtist } from "../types";
+import type { FestivalArtist, FestivalMap } from "../types";
 import ArtistText from "./ArtistText";
 
 type PosterMapProps = {
   currentArtistIndex?: number;
   typedValue?: string;
   mode?: "game" | "preview" | "completed";
+  map?: FestivalMap;
 };
 
-export default function PosterMap({ currentArtistIndex = -1, typedValue = "", mode = "game" }: PosterMapProps) {
+export default function PosterMap({ currentArtistIndex = -1, typedValue = "", mode = "game", map = defaultFestival }: PosterMapProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [cameraY, setCameraY] = useState(0);
-  const currentArtist = lineup[currentArtistIndex];
+  const currentArtist = map.lineup[currentArtistIndex];
   const currentRowKey = currentArtist ? `${currentArtist.day}-${currentArtist.row}` : null;
 
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
     const updateScale = () => {
-      const widthScale = frame.clientWidth / 969;
+      const widthScale = frame.clientWidth / map.canvasWidth;
       setScale(mode === "game" ? Math.min(1.4, widthScale * 1.16) : Math.min(1.08, widthScale));
     };
     updateScale();
     const observer = new ResizeObserver(updateScale);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, []);
+  }, [map.canvasWidth, mode]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -47,9 +47,9 @@ export default function PosterMap({ currentArtistIndex = -1, typedValue = "", mo
     const rowRect = row.getBoundingClientRect();
     const rowCenterInCanvas = (rowRect.top + rowRect.height / 2 - canvasRect.top) / scale;
     const targetY = frame.clientHeight / 2 - rowCenterInCanvas * scale;
-    const minY = Math.min(0, frame.clientHeight - 1211 * scale);
+    const minY = Math.min(0, frame.clientHeight - map.canvasHeight * scale);
     setCameraY(Math.max(minY, Math.min(0, targetY)));
-  }, [currentRowKey, mode, scale]);
+  }, [currentRowKey, map.canvasHeight, mode, scale]);
 
   const stateFor = (artist: FestivalArtist) => {
     if (mode === "completed") return "completed" as const;
@@ -67,18 +67,34 @@ export default function PosterMap({ currentArtistIndex = -1, typedValue = "", mo
 
   const scaleStyle = useMemo(() => ({ "--poster-scale": scale, "--poster-camera-y": `${cameraY}px` } as CSSProperties), [cameraY, scale]);
 
+  const frameStyle = { aspectRatio: `${map.canvasWidth} / ${map.canvasHeight}` } as CSSProperties;
+  const canvasStyle = {
+    ...scaleStyle,
+    "--poster-canvas-width": `${map.canvasWidth}px`,
+    "--poster-canvas-height": `${map.canvasHeight}px`,
+  } as CSSProperties;
+
   return (
-    <div ref={frameRef} className={`poster-frame${mode === "game" ? " poster-frame--game" : ""}`} aria-label="2026 인천 펜타포트 라인업 포스터">
-      <div className="poster-canvas" style={scaleStyle}>
-        <img className="poster-canvas__image" src={posterImage} alt="인천 펜타포트 록 페스티벌 2026 포스터" />
-        <div className="poster-canvas__mask" aria-hidden="true">
-          {posterMasks.map((mask, index) => <span key={index} style={{ left: mask.left, top: mask.top, width: mask.width, height: mask.height }} />)}
+    <div ref={frameRef} className={`poster-frame poster-frame--${map.id}${mode === "game" ? " poster-frame--game" : ""}`} style={frameStyle} aria-label={`${map.title} 라인업 포스터`}>
+      <div className="poster-canvas" style={canvasStyle}>
+        <img
+          key={map.id}
+          className="poster-canvas__image"
+          src={map.image}
+          alt={map.imageAlt}
+          width={map.canvasWidth}
+          height={map.canvasHeight}
+          decoding="async"
+          fetchPriority={mode === "preview" ? "high" : "auto"}
+        />
+        <div className={`poster-canvas__mask${map.id === "busan-rock-2026" ? " poster-canvas__mask--busan" : ""}`} aria-hidden="true">
+          {map.posterMasks.map((mask, index) => <span key={index} style={{ left: mask.left, top: mask.top, width: mask.width, height: mask.height, background: mask.background }} />)}
         </div>
-        <div className="poster-canvas__content">
-          {dayOrderList.map((day) => (
-            <section key={day} className={`poster-day poster-day--${day}`} aria-label={dayLabels[day]}>
-              <h2 className="poster-day__label">{dayLabels[day]}</h2>
-              {lineupRows[day].map((row, rowIndex) => {
+        <div className="poster-canvas__content" style={{ left: map.content.left, top: map.content.top, width: map.content.width, gap: map.content.gap }}>
+          {map.dayOrderList.map((day) => (
+            <section key={day} className={`poster-day poster-day--${day}`} aria-label={map.dayLabels[day]}>
+              <h2 className={`poster-day__label${map.id === "busan-rock-2026" ? " poster-day__label--visible" : ""}`}>{map.dayLabels[day]}</h2>
+              {map.lineupRows[day].map((row, rowIndex) => {
                 const rowKey = `${day}-${rowIndex}`;
                 return (
                   <div key={rowKey} data-row-key={rowKey} className={`poster-row poster-row--${row[0]?.variant ?? "regular"}`}>

@@ -1,5 +1,11 @@
 export type FestivalDay = "fri" | "sat" | "sun";
 export type ArtistVariant = "headliner" | "sub" | "regular";
+export type FestivalMapId =
+  | "pentaport-2026"
+  | "busan-rock-2026"
+  | "one-universe-2026"
+  | "jeonju-ultimate-2026"
+  | "sound-berry-festa-2026";
 
 export type ArtistAnchor = {
   x: number;
@@ -16,6 +22,35 @@ export type FestivalArtist = {
   row: number;
   variant: ArtistVariant;
   anchor: ArtistAnchor;
+};
+
+export type PosterMask = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  background?: string;
+};
+
+export type FestivalMap = {
+  id: FestivalMapId;
+  title: string;
+  caption: string;
+  image: string;
+  imageAlt: string;
+  canvasWidth: number;
+  canvasHeight: number;
+  content: {
+    left: number;
+    top: number;
+    width: number;
+    gap: number;
+  };
+  dayLabels: Record<FestivalDay, string>;
+  dayOrderList: FestivalDay[];
+  lineup: FestivalArtist[];
+  lineupRows: Record<FestivalDay, FestivalArtist[][]>;
+  posterMasks: readonly PosterMask[];
 };
 
 export type BestRecord = {
