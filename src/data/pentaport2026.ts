@@ -1,4 +1,5 @@
 import type { ArtistVariant, FestivalArtist, FestivalDay } from "../types";
+import posterImage from "../assets/pentaport-2026-poster.jpg";
 
 type RawArtist = [name: string, variant: ArtistVariant];
 
@@ -83,3 +84,19 @@ export const posterMasks = [
 
 export const dayOrderList = dayOrder;
 export const totalArtists = lineup.length;
+
+export const pentaport2026Map = {
+  id: "pentaport-2026",
+  title: "2026 INCHEON PENTAPORT",
+  caption: "INCHEON PENTAPORT 2026",
+  image: posterImage,
+  imageAlt: "인천 펜타포트 록 페스티벌 2026 포스터",
+  canvasWidth: 969,
+  canvasHeight: 1211,
+  content: { left: 83, top: 220, width: 801, gap: 55 },
+  dayLabels,
+  dayOrderList,
+  lineup,
+  lineupRows,
+  posterMasks,
+} as const;

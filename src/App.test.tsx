@@ -123,4 +123,16 @@ describe("app flow", () => {
     expect(input).toHaveValue("KHRUANGBIN");
     expect(document.activeElement).toBe(input);
   });
+
+  it("switches to the Busan Rock Festival map before starting", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /다음 페스티벌 맵/i }));
+
+    expect(screen.getByText("BUSAN ROCK FESTIVAL 2026")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /start game/i }));
+    act(() => vi.advanceTimersByTime(2200));
+
+    expect(screen.getByLabelText("Avenged Sevenfold 입력")).toBeInTheDocument();
+    expect(screen.getByText("0 / 41")).toBeInTheDocument();
+  });
 });
